@@ -1,0 +1,71 @@
+<div class="encabezado">
+    <h1>Cátalogo de clases</h1>
+    <p>Estos datos son del archivo local</p>
+    <a routerLink="/clases/nueva" class="boton">Nueva Clase</a>
+</div>
+<section class="resumen">
+    <div class="resumen__dato">
+        <span class="resumen__numero">{{ catalogo.visibles().length }}</span>
+        <span class="resumen__texto">clases en el cátalogo</span>
+    </div>
+    <div class="resumen__dato">
+        <span class="resumen__numero">{{ catalogo.minutosTotales() }}</span>
+        <span class="resumen__texto">minutos a la semana</span>
+    </div>
+</section>
+
+<div class="buscador">
+    <input type="search" [formControl]="busqueda" placeholder="Buscar por nombre: yoga, box, etc">
+    <span class="buscador__estado">
+        @if(catalogo.cargando()) { buscando... }
+    </span>
+</div>
+
+<app-filtro-categoria></app-filtro-categoria>
+
+
+@if(catalogo.error(); as error){
+<div class="aviso aviso--error">{{error}}</div>
+} @else if(catalogo.cargando()){
+<div class="rejilla">
+    <div class="esqueleto"></div>
+    <div class="esqueleto"></div>
+    <div class="esqueleto"></div>
+
+</div>
+}@else{
+<div class="tablero">
+    <div class="rejilla">
+        @for(clase of catalogo.visibles(); track clase.id){
+        <app-tarjeta-clase [clase]="clase" [activa]="catalogo.seleccionada() === clase"
+            (seleccion)="catalogo.seleccionar(clase)">
+        </app-tarjeta-clase>
+        } @empty {
+            
+        <p class="vacio">
+            @if (catalogo.texto()) {
+            No se encontraron clases que coincidan con «{{ catalogo.texto() }}».
+            } @else {
+            No hay clases disponibles.
+            }
+        </p>
+        }
+    </div>
+
+    <aside class="tarjeta lateral">
+        @if(catalogo.seleccionada(); as c){
+        <img [src]="apiUrl + c.imagen" [alt]="c.nombre" class="tarjeta__imagen" />
+        <h2> {{ c.nombre }} </h2>
+        <p> {{ c.descripcion }} </p>
+
+        <div class="acciones">
+            <a class="boton" [routerLink]="['/clases', c.id, 'editar']">Editar</a>
+            <button (click)="eliminar(c.id)">Eliminar</button>
+        </div>
+
+        }
+
+    </aside>
+
+</div>
+}
